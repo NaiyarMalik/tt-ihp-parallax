@@ -1,5 +1,5 @@
 module timing_engine
-    #()(
+    (
 
     input logic clk,
     input logic rst_n,
@@ -36,7 +36,9 @@ module timing_engine
     logic condition_flag;
     logic [15:0] measure_reg; // measure pulse duration     
     
-    
+    logic [7:0] gpio_meta;
+    logic [7:0] gpio_sync;
+    logic [7:0] gpio_prev;
     
     //Instruction decoding signals
     logic [3:0] opcode;
@@ -80,6 +82,25 @@ module timing_engine
         OP_BRANCH     = 4'hD,
         OP_DONE       = 4'hF;
 
+
+
+    always_ff @(posedge clk)
+        begin
+            if (!rst_n)
+            begin
+                gpio_meta <= 8'd0;
+                gpio_sync <= 8'd0;
+                gpio_prev <= 8'd0;
+            end
+            else
+            begin
+                gpio_meta <= gpio_in;
+                gpio_sync <= gpio_meta;
+                gpio_prev <= gpio_sync;
+            end
+        end
+            
+
     always_ff @(posedge clk) 
         begin
 
@@ -88,11 +109,7 @@ module timing_engine
                     instr_mem[instr_addr] <= instr_data;
                 end
             
-
-
         end
-
-
 
     always_ff @(posedge clk)
         begin
